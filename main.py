@@ -21,6 +21,11 @@ hint_font = pygame.font.SysFont("FreeSans", 10)
 
 show_debug_info = False
 
+JOYSTICK_DEADZONE = 0.2
+
+# Joystick objects must be kept alive to keep receiving their input
+joysticks: dict[int, pygame.joystick.JoystickType] = {}
+
 def show_control_hint(screen: pygame.Surface, text: str, disabled: bool, **placement_flags) -> pygame.Rect:
 	control_hint_text = hint_font.render(text, True, FG_COLOR)
 	if disabled: control_hint_text.set_alpha(128)
@@ -42,6 +47,13 @@ def frameloop():
 		if event.type == pygame.QUIT:
 			quit()
 			
+		if event.type == pygame.JOYDEVICEADDED:
+			joy = pygame.joystick.Joystick(event.device_index)
+			joysticks[joy.get_instance_id()] = joy
+
+		if event.type == pygame.JOYDEVICEREMOVED:
+			joysticks.pop(event.instance_id, None)
+
 		if event.type == pygame.KEYDOWN:
 			if event.key == pygame.K_ESCAPE:
 				quit()
@@ -65,6 +77,20 @@ def frameloop():
 	
 	if push.length() > 0: push.normalize_ip()
 	
+	for joy in joysticks.values():
+		# Analog stick (or digital stick reported as axes)
+		if joy.get_numaxes() >= 2:
+			axis = pygame.math.Vector2(joy.get_axis(0), joy.get_axis(1))
+			if axis.length() > JOYSTICK_DEADZONE:
+				push += axis
+		
+		# D-pad / hat (hat y is positive-up, so flip it to match screen coords)
+		for i in range(joy.get_numhats()):
+			hat_x, hat_y = joy.get_hat(i)
+			push += pygame.math.Vector2(hat_x, -hat_y)
+	
+	if push.length() > 1: push.scale_to_length(1)
+	
 	push *= 300
 	
 	orbiting_circles.push_circles(push)
@@ -78,6 +104,7 @@ def frameloop():
 	if show_debug_info:
 		debug_info_content = f"""Debug info:
 Joysticks detected: {pygame.joystick.get_count()}
+Push: ({push.x:.0f}, {push.y:.0f})
 Delta time: {deltaTime:.3f}
 FPS: {1 / deltaTime:.1f}
 """
