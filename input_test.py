@@ -25,7 +25,7 @@ def describe_joystick(joy: pygame.joystick.JoystickType) -> list[str]:
 		lines.append(f"Axis {i}: {joy.get_axis(i):+.2f}")
 
 	lines.append("")
-	lines.append("Buttons (numbered from 1, as in the manual):")
+	lines.append("Buttons:")
 
 	for i in range(joy.get_numbuttons()):
 		number = i + 1
@@ -50,7 +50,9 @@ def draw(screen: pygame.Surface, joysticks: list[pygame.joystick.JoystickType], 
 		else:
 			lines.append("Not connected")
 
-		x = column * column_width + 40
+		# Joystick 1 goes on the right and Joystick 2 on the left
+		position = 1 - column if column < PLAYER_COUNT else column
+		x = position * column_width + 40
 		y = top
 		for line in lines:
 			text_surface = font.render(line, True, color)
