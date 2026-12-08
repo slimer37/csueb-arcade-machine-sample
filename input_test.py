@@ -2,6 +2,22 @@ import pygame
 
 PLAYER_COUNT = 2
 
+# Keyed by the button number in the joystick manual
+BUTTON_NAMES = {
+	1: "Square",
+	2: "X",
+	3: "Circle",
+	4: "Triangle",
+	5: "L1",
+	6: "R1",
+	7: "L2",
+	8: "R2",
+	9: "Select",
+	10: "Start",
+	11: "L3",
+	12: "R3",
+}
+
 def describe_joystick(joy: pygame.joystick.JoystickType) -> list[str]:
 	lines = [joy.get_name()]
 
@@ -12,7 +28,9 @@ def describe_joystick(joy: pygame.joystick.JoystickType) -> list[str]:
 	lines.append("Buttons (numbered from 1, as in the manual):")
 
 	for i in range(joy.get_numbuttons()):
-		lines.append(f"Button {i + 1}: {'PRESSED' if joy.get_button(i) else '-'}")
+		number = i + 1
+		label = f"{BUTTON_NAMES[number]} ({number})" if number in BUTTON_NAMES else f"Button {number}"
+		lines.append(f"{label}: {'PRESSED' if joy.get_button(i) else '-'}")
 
 	return lines
 
