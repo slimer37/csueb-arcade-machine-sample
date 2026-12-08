@@ -30,6 +30,9 @@ BUTTON_SELECT = 8 # Button 9
 BUTTON_START = 9 # Button 10
 BUTTON_R3 = 11 # Button 12
 
+# Buttons 9-12 (Select, Start, L3, R3) don't regenerate the circles
+SYSTEM_BUTTONS = range(8, 12)
+
 # Joystick objects must be kept alive to keep receiving their input
 joysticks: dict[int, pygame.joystick.JoystickType] = {}
 
@@ -66,6 +69,9 @@ def frameloop():
 			if event.button == BUTTON_R3 and not show_input_test:
 				quit()
 			
+			if event.button not in SYSTEM_BUTTONS and not show_input_test:
+				orbiting_circles.generate_circles()
+
 			# Toggle when one of Select/Start is pressed while the other is held
 			if event.button in (BUTTON_SELECT, BUTTON_START):
 				joy = joysticks.get(event.instance_id)
@@ -119,12 +125,21 @@ def frameloop():
 	if push.length() > 1: push.scale_to_length(1)
 	
 	push *= 300
+
+	regenerate_held = keys[pygame.K_SPACE] or any(
+		joy.get_button(i)
+		for joy in joysticks.values()
+		for i in range(joy.get_numbuttons())
+		if i not in SYSTEM_BUTTONS
+	)
 	
 	orbiting_circles.push_circles(push)
 	
 	orbiting_circles.draw(screen, deltaTime)
 	
-	show_control_hint(screen, "Press spacebar to regenerate circles", keys[pygame.K_SPACE], topright=(1920 - 5, 5))
+	show_control_hint(screen, "Press any arcade button or spacebar to regenerate circles", regenerate_held, topright=(1920 - 5, 5))
+
+	show_control_hint(screen, "SELECT + START to use input debugger", False, bottomright=(screen.get_width() - 5, screen.get_height() - 5))
 	
 	debug_hint_rect = show_control_hint(screen, f"Press F3 to {'hide' if show_debug_info else 'show'} debug info", keys[pygame.K_F3], topleft=(5, 5))
 	
