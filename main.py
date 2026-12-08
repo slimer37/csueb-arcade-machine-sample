@@ -1,6 +1,7 @@
 import pygame
 import pygame.joystick
 import orbiting_circles
+import input_test
 import sys
 
 pygame.init()
@@ -20,8 +21,14 @@ font = pygame.font.SysFont("FreeSans", 18)
 hint_font = pygame.font.SysFont("FreeSans", 10)
 
 show_debug_info = False
+show_input_test = False
 
 JOYSTICK_DEADZONE = 0.2
+
+# pygame numbers buttons from 0, so these are one less than in the joystick manual
+BUTTON_SELECT = 8 # Button 9
+BUTTON_START = 9 # Button 10
+BUTTON_R3 = 11 # Button 12
 
 # Joystick objects must be kept alive to keep receiving their input
 joysticks: dict[int, pygame.joystick.JoystickType] = {}
@@ -41,7 +48,7 @@ def setup():
 	orbiting_circles.generate_circles()
 
 def frameloop():
-	global show_debug_info
+	global show_debug_info, show_input_test
 	
 	for event in pygame.event.get():
 		if event.type == pygame.QUIT:
@@ -54,9 +61,23 @@ def frameloop():
 		if event.type == pygame.JOYDEVICEREMOVED:
 			joysticks.pop(event.instance_id, None)
 
+		if event.type == pygame.JOYBUTTONDOWN:
+			if event.button == BUTTON_R3:
+				quit()
+			
+			# Toggle when one of Select/Start is pressed while the other is held
+			if event.button in (BUTTON_SELECT, BUTTON_START):
+				joy = joysticks.get(event.instance_id)
+				other = BUTTON_START if event.button == BUTTON_SELECT else BUTTON_SELECT
+				if joy and joy.get_numbuttons() > other and joy.get_button(other):
+					show_input_test = not show_input_test
+
 		if event.type == pygame.KEYDOWN:
 			if event.key == pygame.K_ESCAPE:
 				quit()
+				
+			if event.key == pygame.K_TAB:
+				show_input_test = not show_input_test
 				
 			if event.key == pygame.K_F3:
 				show_debug_info = not show_debug_info
@@ -65,6 +86,11 @@ def frameloop():
 				orbiting_circles.generate_circles()
 	
 	screen.fill(BG_COLOR)
+	
+	if show_input_test:
+		show_control_hint(screen, "Press Select + Start or Tab to go back, R3 or Esc to exit", False, topleft=(5, 5))
+		input_test.draw(screen, list(joysticks.values()), font, FG_COLOR, top=40)
+		return
 	
 	keys = pygame.key.get_pressed()
 	
