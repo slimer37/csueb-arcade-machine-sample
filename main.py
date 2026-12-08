@@ -18,6 +18,7 @@ BG_COLOR = (250,) * 3
 FG_COLOR = (25,) * 3
 
 font = pygame.font.SysFont("FreeSans", 18)
+debug_font = pygame.font.SysFont("FreeSans", 30)
 hint_font = pygame.font.SysFont("FreeSans", 10)
 
 show_debug_info = False
@@ -96,7 +97,7 @@ def frameloop():
 	
 	if show_input_test:
 		show_control_hint(screen, "Press Select + Start or Tab to go back, Esc to exit", False, topleft=(5, 5))
-		input_test.draw(screen, list(joysticks.values()), font, FG_COLOR, top=40)
+		input_test.draw(screen, list(joysticks.values()), debug_font, FG_COLOR, top=40)
 		return
 	
 	keys = pygame.key.get_pressed()

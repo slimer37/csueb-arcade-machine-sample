@@ -22,7 +22,7 @@ def describe_joystick(joy: pygame.joystick.JoystickType) -> list[str]:
 	lines = [joy.get_name()]
 
 	for i in range(joy.get_numaxes()):
-		lines.append(f"Axis {i}: {joy.get_axis(i):+.2f}")
+		lines.append(f"   Axis {i}: {joy.get_axis(i):+.2f}")
 
 	lines.append("")
 	lines.append("Buttons:")
@@ -30,7 +30,7 @@ def describe_joystick(joy: pygame.joystick.JoystickType) -> list[str]:
 	for i in range(joy.get_numbuttons()):
 		number = i + 1
 		label = f"{BUTTON_NAMES[number]} ({number})" if number in BUTTON_NAMES else f"Button {number}"
-		lines.append(f"{label}: {'PRESSED' if joy.get_button(i) else '-'}")
+		lines.append(f"   {label}: {'PRESSED' if joy.get_button(i) else '-'}")
 
 	return lines
 
