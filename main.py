@@ -111,19 +111,24 @@ def frameloop():
 	if push.length() > 0: push.normalize_ip()
 	
 	for joy in joysticks.values():
+		joy_push = pygame.math.Vector2()
+
 		# Analog stick (or digital stick reported as axes)
 		if joy.get_numaxes() >= 2:
 			axis = pygame.math.Vector2(joy.get_axis(0), joy.get_axis(1))
 			if axis.length() > JOYSTICK_DEADZONE:
-				push += axis
-		
+				joy_push += axis
+
 		# D-pad / hat (hat y is positive-up, so flip it to match screen coords)
 		for i in range(joy.get_numhats()):
 			hat_x, hat_y = joy.get_hat(i)
-			push += pygame.math.Vector2(hat_x, -hat_y)
-	
-	if push.length() > 1: push.scale_to_length(1)
-	
+			joy_push += pygame.math.Vector2(hat_x, -hat_y)
+
+		# Limit each joystick on its own so that multiple joysticks stack
+		if joy_push.length() > 1: joy_push.scale_to_length(1)
+
+		push += joy_push
+
 	push *= 300
 
 	regenerate_held = keys[pygame.K_SPACE] or any(
