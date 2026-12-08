@@ -62,7 +62,8 @@ def frameloop():
 			joysticks.pop(event.instance_id, None)
 
 		if event.type == pygame.JOYBUTTONDOWN:
-			if event.button == BUTTON_R3:
+			# Ignored on the input test screen so that R3 can be tested there
+			if event.button == BUTTON_R3 and not show_input_test:
 				quit()
 			
 			# Toggle when one of Select/Start is pressed while the other is held
@@ -88,7 +89,7 @@ def frameloop():
 	screen.fill(BG_COLOR)
 	
 	if show_input_test:
-		show_control_hint(screen, "Press Select + Start or Tab to go back, R3 or Esc to exit", False, topleft=(5, 5))
+		show_control_hint(screen, "Press Select + Start or Tab to go back, Esc to exit", False, topleft=(5, 5))
 		input_test.draw(screen, list(joysticks.values()), font, FG_COLOR, top=40)
 		return
 	

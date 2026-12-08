@@ -8,9 +8,6 @@ def describe_joystick(joy: pygame.joystick.JoystickType) -> list[str]:
 	for i in range(joy.get_numaxes()):
 		lines.append(f"Axis {i}: {joy.get_axis(i):+.2f}")
 
-	for i in range(joy.get_numhats()):
-		lines.append(f"Hat {i}: {joy.get_hat(i)}")
-
 	lines.append("")
 	lines.append("Buttons (numbered from 1, as in the manual):")
 
@@ -20,6 +17,9 @@ def describe_joystick(joy: pygame.joystick.JoystickType) -> list[str]:
 	return lines
 
 def draw(screen: pygame.Surface, joysticks: list[pygame.joystick.JoystickType], font: pygame.font.Font, color: tuple, top: int):
+	exit_text = font.render("SELECT + START to return to circles or exit", True, color)
+	screen.blit(exit_text, exit_text.get_rect(midbottom=(screen.get_width() // 2, screen.get_height() - 20)))
+
 	# Always show both players, plus any extra devices that are connected
 	column_count = max(PLAYER_COUNT, len(joysticks))
 	column_width = screen.get_width() // column_count
